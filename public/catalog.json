@@ -1,0 +1,47 @@
+[
+  {
+    "id": "Pomegranate",
+    "name": "Гранат",
+    "volume": 330,
+    "price": 230,
+    "ingredients": "вода питьевая подготовленная, яблочный сок прямого отжима, сок гранатовый концентрированный, сорбат калия.",
+    "nutrition": "122 кДж / 29.3 ккал. Белки — 1.8 г, жиры — 0.1 г, углеводы — 5.5 г.",
+    "photo": "https://www.isaevproduct.ru/images/products/pomegranate-20261005.jpg"
+  },
+  {
+    "id": "Mango",
+    "name": "Манго",
+    "volume": 330,
+    "price": 200,
+    "ingredients": "вода питьевая подготовленная, яблочный сок прямого отжима, сок манго, пюре манго.",
+    "nutrition": "112 кДж / 28.1 ккал. Белки — 2.1 г, жиры — 0 г, углеводы — 5.5 г.",
+    "photo": "https://www.isaevproduct.ru/images/products/mango-20261005.jpg"
+  },
+  {
+    "id": "Calamansi",
+    "name": "Каламанси",
+    "volume": 330,
+    "price": 220,
+    "ingredients": "вода питьевая подготовленная, яблочный сок прямого отжима, пюре каламанси, сорбат калия.",
+    "nutrition": "112 кДж / 28.1 ккал. Белки — 2.1 г, жиры — 0 г, углеводы — 5.5 г.",
+    "photo": "https://www.isaevproduct.ru/images/products/calamansi-20261005.jpg"
+  },
+  {
+    "id": "Maracuja",
+    "name": "Маракуйя",
+    "volume": 330,
+    "price": 280,
+    "ingredients": "вода питьевая подготовленная, яблочный сок прямого отжима, пюре маракуйя, сорбат калия.",
+    "nutrition": "122 кДж / 29.6 ккал. Белки — 1.8 г, жиры — 0 г, углеводы — 5.8 г.",
+    "photo": "https://www.isaevproduct.ru/images/products/maracuja-20261005.jpg"
+  },
+  {
+    "id": "Guava",
+    "name": "Гуава",
+    "volume": 330,
+    "price": 260,
+    "ingredients": "вода питьевая подготовленная, яблочный сок прямого отжима, сок гуавы концентрированный, пюре гуава, сорбат калия.",
+    "nutrition": "184 кДж / 43 ккал. Белки — 1.8 г, жиры — 0 г, углеводы — 9 г.",
+    "photo": "https://www.isaevproduct.ru/images/products/guava-20261005.jpg"
+  }
+]

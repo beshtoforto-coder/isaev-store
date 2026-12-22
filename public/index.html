@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ИСАЕВ — У каждого вкуса свой цвет</title>
+    <meta
+      name="description"
+      content="Гранат, манго, каламанси, маракуйя и гуава. Выберите напиток ИСАЕВ или соберите коробку из любимых вкусов."
+    />
+    <link rel="preload" as="image" href="/assets/Pomegranate.jpg" fetchpriority="high" />
+    <link rel="preload" as="image" href="/assets/rest.webp" media="(max-width:760px), (pointer:coarse)" />
+    <link rel="modulepreload" href="/scene/light.js" />
+    <link rel="modulepreload" href="/shop.js" />
+    <link rel="modulepreload" href="/app.js?v=5" />
+    <link rel="icon" href="/assets/brand.webp" />
+    <link rel="preload" href="/cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/style.css?v=5" />
+  </head>
+  <body style="--photo:url(/assets/Pomegranate.jpg)">
+    <div id="preloader" hidden><strong class="logo">ИСАЕВ</strong><progress max="9" value="0"></progress></div>
+    <header>
+      <a class="logo" href="#home">ИСАЕВ</a>
+      <nav>
+        <a href="#flavors">Вкусы</a><a href="#about">О продукте</a><a href="#reviews">Отзывы</a
+        ><a href="#wholesale">Оптом</a><a href="#contacts">Контакты</a>
+      </nav>
+      <div class="actions">
+        <button id="bag" aria-label="Корзина"><i data-icon="bag"></i><b>0</b></button>
+        <a href="#flavors" class="pill buy">Купить <i data-icon="diag"></i></a>
+        <button id="menu" aria-label="Меню" aria-expanded="false"><i data-icon="menu"></i></button>
+      </div>
+    </header>
+    <main>
+      <section id="home">
+        <div id="studio">
+          <div id="light"></div>
+          <div id="floor"></div>
+          <canvas id="view" aria-label="Банка ИСАЕВ и хамелеон в движении"></canvas>
+          <div id="fallback"><span class="tin"></span></div>
+          <div class="intro">
+            <div class="copy">
+              <h1><span>У каждого вкуса</span><span>свой цвет.</span></h1>
+              <p>
+                Пять ярких вкусов. Выбери тот, который<br class="desktop" />
+                подходит твоему настроению.
+              </p>
+              <a class="pill mainCTA" href="#flavors">Выбрать свой вкус <i data-icon="arrow"></i></a>
+            </div>
+            <aside id="quick">
+              <span class="tin"></span>
+              <div><strong data-name></strong><small>330 мл</small><b data-price></b></div>
+              <button id="quickAdd" aria-label="Добавить в корзину"><i data-icon="plus"></i></button>
+            </aside>
+            <div id="controls">
+              <div class="transport">
+                <button class="round" id="pause" aria-label="Пауза"><i data-icon="pause"></i></button>
+                <b id="counter">01</b><span id="track"><span></span></span><span>05</span>
+              </div>
+              <div class="swatches"></div>
+              <div class="arrows"></div>
+            </div>
+          </div>
+          <div class="showroom" inert>
+            <h2>Выбери свой вкус.</h2>
+            <div id="interaction"><div id="rotate" aria-label="Потяните, чтобы повернуть банку"></div></div>
+            <div class="fruitCloud"></div>
+            <div class="arrows"></div>
+            <div class="picker"></div>
+            <div class="details">
+              <small>ISAEV PRODUCT &nbsp; / &nbsp; 330 МЛ</small>
+              <h3 data-name></h3>
+              <p data-description></p>
+              <button class="underline" id="info">Состав и пищевая ценность <i data-icon="plus"></i></button>
+              <div class="priceRow">
+                <b data-price></b>
+                <div class="step">
+                  <button data-qty="-1" aria-label="Меньше">−</button><span>1</span
+                  ><button data-qty="1" aria-label="Больше">+</button>
+                </div>
+              </div>
+              <button class="pill" id="add">Добавить в корзину <i data-icon="bag"></i></button>
+              <button class="underline" id="now">Купить сейчас <i data-icon="diag"></i></button>
+            </div>
+            <div class="spinHint"><i data-icon="rotate"></i> Вращайте банку</div>
+          </div>
+          <button id="skip" class="pill" hidden>Пропустить <i data-icon="arrow"></i></button>
+        </div>
+        <div id="flavors"></div>
+      </section>
+      <section class="block split" id="about">
+        <div class="fruitStory" aria-hidden="true"></div>
+        <div>
+          <div class="tag">О продукте</div>
+          <h2>Всё начинается<br />с фрукта.</h2>
+          <div class="swatches"></div>
+          <div class="storyCopy" aria-live="polite" aria-atomic="true">
+            <h3 data-name></h3>
+            <p data-description></p>
+          </div>
+          <details>
+            <summary>Что внутри банки?</summary>
+            <div id="facts"></div>
+          </details>
+          <a class="pill dark" href="#flavors">Выбрать вкус <i data-icon="arrow"></i></a>
+        </div>
+      </section>
+      <section class="block" id="box">
+        <div class="tag">Наборы</div>
+        <h2>Собери свою коробку.</h2>
+        <div class="split">
+          <div>
+            <div id="sizes"></div>
+            <div id="crate"></div>
+            <div id="boxStatus"></div>
+          </div>
+          <div>
+            <div id="choices"></div>
+            <div class="priceRow"><span id="free"></span><b id="sum"></b></div>
+            <button id="boxAdd" class="pill dark" disabled>
+              Добавить набор в корзину <i data-icon="bag"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+      <section class="block" id="reviews">
+        <div class="tag">Отзывы</div>
+        <h2>Какой вкус выбирают другие?</h2>
+        <div class="reviewBar">
+          <button class="pill dark" id="review">Оставить отзыв <i data-icon="diag"></i></button>
+          <div class="arrows"></div>
+        </div>
+        <div id="reviewList"></div>
+      </section>
+      <section id="wholesale" class="block split">
+        <div>
+          <div class="tag">Оптовые заказы</div>
+          <h2>Больше вкуса<br />для вашего<br />бизнеса.</h2>
+          <div class="packs"></div>
+          <a class="underline contactLink">Связаться с менеджером <i data-icon="diag"></i></a>
+        </div>
+        <form id="whForm"></form>
+      </section>
+    </main>
+    <footer id="contacts" class="block">
+      <div><a class="logo" href="#home">ИСАЕВ</a><a class="contactLink"></a><a href="#home">Наверх ↑</a></div>
+      <div id="legal"></div>
+      <p>Демонстрационный магазин · Тестовый режим. Оплата и доставка отключены.</p>
+    </footer>
+    <dialog id="panel"><div id="content"></div></dialog>
+    <div id="toast" role="status"></div>
+    <script type="module" src="/app.js?v=5"></script>
+  </body>
+</html>
