@@ -1,0 +1,54 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@font-face {
+  font-family: "Manrope";
+  src: url("/assets/manrope.ttf") format("truetype");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  --ink: #ffffff;
+  --ink-muted: rgba(255, 255, 255, 0.78);
+  --surface-dark: #0e0e11;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-brand: "Optima", "Belleza", "Candara", serif;
+}
+
+.brand-wordmark {
+  font-family: var(--font-brand);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+  font-family: var(--font-sans);
+  background-color: #e5e2da;
+  color: #1d1b19;
+  -webkit-font-smoothing: antialiased;
+}
+
+html.dark,
+html.dark body {
+  background-color: var(--surface-dark);
+  color: var(--ink);
+}
+
+.can-mask {
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 34%, rgba(0, 0, 0, 0.88) 44%, transparent 66%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 34%, rgba(0, 0, 0, 0.88) 44%, transparent 66%);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
