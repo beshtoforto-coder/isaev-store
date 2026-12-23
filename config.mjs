@@ -1,5 +1,5 @@
 export const boxes = { 6: 0, 12: 0, 24: 0 } // размер → скидка в процентах
-export const promos = {} // код → скидка в процентах, например для локального теста
+export const promos = { ISAEV10: 10 } // код → скидка в процентах, например для локального теста
 export const seller = { email: 'isaev.product@mail.ru', name: '', phone: '', address: '', details: '' }
 export const wholesale = { priceList: '', terms: '' }
 export const policies = {

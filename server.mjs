@@ -4,9 +4,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { resolve, extname, sep } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { boxes, promos, seller, wholesale, policies } from './config.mjs'
+import { loadEnvFile, notifyOrderTelegram } from './telegram.mjs'
 
 const root = fileURLToPath(new URL('.', import.meta.url)),
   base = resolve(root, 'public')
+loadEnvFile(root)
 const catalog = JSON.parse(readFileSync(resolve(base, 'catalog.json')))
 const types = {
   '.html': 'text/html; charset=utf-8',
@@ -87,10 +89,12 @@ function validate(kind, d) {
       purpose: d.purpose,
     }
   }
-  check(/\S+\s+\S+/.test(name), 'Укажите имя и фамилию')
+  const source = d.source === 'mobile' ? 'mobile' : 'web'
+  if (source !== 'mobile') check(/\S+\s+\S+/.test(name), 'Укажите имя и фамилию')
   check(['courier', 'pickup'].includes(d.delivery) && ['card', 'receipt'].includes(d.payment))
   return {
     ...contact,
+    source,
     delivery: d.delivery,
     payment: d.payment,
     address: d.delivery === 'courier' ? str('address', 5, 220) : '',
@@ -98,22 +102,32 @@ function validate(kind, d) {
   }
 }
 // Точка расширения для очереди доставки, оплаты, CRM. В тесте никаких внешних вызовов.
-export function makeServer(dbPath = ':memory:') {
+export function makeServer(dbPath = ':memory:', { enableTelegram = dbPath !== ':memory:' } = {}) {
   const db = new DatabaseSync(dbPath)
   db.exec(
     'CREATE TABLE IF NOT EXISTS demo(id INTEGER PRIMARY KEY, token TEXT UNIQUE, kind TEXT, data TEXT, created TEXT DEFAULT CURRENT_TIMESTAMP)',
   )
   const save = db.prepare('INSERT OR IGNORE INTO demo(token,kind,data) VALUES(?,?,?)')
   const srv = http.createServer(async (req, res) => {
+    const cors = {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type',
+    }
     const json = (data, status = 200) => {
       res.writeHead(status, {
         'Content-Type': 'application/json; charset=utf-8',
         'Cache-Control': 'no-store',
+        ...cors,
       })
       res.end(JSON.stringify(data))
     }
     try {
       const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname)
+      if (req.method === 'OPTIONS' && path.startsWith('/api/')) {
+        res.writeHead(204, cors)
+        return res.end()
+      }
       if (path === '/api/config') return json({ boxes, seller, policies, wholesale, mode: 'demo' })
       if (req.method === 'POST' && /^\/api\/(quote|orders|reviews|wholesale)$/.test(path)) {
         check(req.headers['content-type']?.startsWith('application/json'))
@@ -132,12 +146,22 @@ export function makeServer(dbPath = ':memory:') {
           if (code && !Object.hasOwn(promos, code)) return json({ valid: false, error: 'Промокод не найден' })
           return json({ valid: true, ...price(d) })
         }
-        const data = JSON.stringify(validate(kind, d))
+        const validated = validate(kind, d)
+        const data = JSON.stringify(validated)
         check(/^[\da-f-]{36}$/i.test(d.token))
-        save.run(d.token, kind, data)
+        const info = save.run(d.token, kind, data)
         const row = db.prepare('SELECT id,kind,data FROM demo WHERE token=?').get(d.token)
         check(row.data === data && row.kind === kind, 'Заявка с таким номером уже существует')
-        return json({ demo: true, saved: true, id: row.id })
+        let telegramSent = false
+        if (enableTelegram && kind === 'orders' && info.changes > 0) {
+          telegramSent = await notifyOrderTelegram({
+            id: row.id,
+            order: validated,
+            catalog,
+            source: validated.source,
+          })
+        }
+        return json({ demo: true, saved: true, id: row.id, telegramSent })
       }
       if (req.method !== 'GET' && req.method !== 'HEAD') return json({ error: 'Нет маршрута' }, 404)
       const file = libs.includes(path)

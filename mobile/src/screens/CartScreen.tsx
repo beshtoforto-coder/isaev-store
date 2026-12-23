@@ -61,10 +61,15 @@ export function CartScreen({
 
   // Поля оформления
   const [delivery, setDelivery] = useState<'courier' | 'pickup'>('courier')
-  const [fullName, setFullName] = useState('Beshto')
+  const [fullName, setFullName] = useState('Бешто')
   const [phone, setPhone] = useState('+7 (999) 123-45-67')
   const [address, setAddress] = useState('Москва, ул. Тверская, 12')
-  const [orderInfo, setOrderInfo] = useState<{ code: string; total: number; itemsCount: number } | null>(null)
+  const [orderInfo, setOrderInfo] = useState<{
+    code: string
+    total: number
+    itemsCount: number
+    telegramSent: boolean
+  } | null>(null)
 
   const sliderWrapRef = useRef<HTMLDivElement>(null)
 
@@ -97,11 +102,43 @@ export function CartScreen({
       throw new Error('Укажите адрес доставки')
     }
 
-    const work = new Promise<void>((resolve) => setTimeout(resolve, 550))
-    const code = 'IS-' + String(Math.floor(1000 + Math.random() * 9000))
-    const snapshot = { code, total: finalTotal, itemsCount: totalItems }
+    const token =
+      typeof crypto !== 'undefined' && 'randomUUID' in crypto
+        ? crypto.randomUUID()
+        : '00000000-0000-4000-8000-' + String(Date.now()).slice(-12).padStart(12, '0')
 
-    await work
+    let code = 'IS-' + String(Math.floor(1000 + Math.random() * 9000))
+    let telegramSent = false
+
+    try {
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          token,
+          source: 'mobile',
+          name: fullName.trim(),
+          phone: phone.trim(),
+          email: 'beshto@isaev.store',
+          city: address.split(',')[0]?.trim() || 'Москва',
+          delivery,
+          payment: 'card',
+          address: delivery === 'courier' ? address.trim() : '',
+          comment: 'Заказ из мобильного приложения isaev®',
+          promo: appliedPromo,
+          lines: lines.map((l) => ({ ids: l.ids, qty: l.qty })),
+        }),
+      })
+      if (res.ok) {
+        const data = (await res.json()) as { id?: number; telegramSent?: boolean }
+        if (data.id != null) code = 'IS-' + String(data.id).padStart(4, '0')
+        telegramSent = Boolean(data.telegramSent)
+      }
+    } catch {
+      // Если локальный бэкенд не запущен, завершаем заказ в автономном демо-режиме
+    }
+
+    const snapshot = { code, total: finalTotal, itemsCount: totalItems, telegramSent }
 
     const finish = () => {
       flushSync(() => {
@@ -161,9 +198,13 @@ export function CartScreen({
             isDark ? 'border-white/15 bg-black/25' : 'border-black/10 bg-white/65'
           }`}
         >
-          <p className="font-medium">Демонстрационный режим</p>
+          <p className="font-medium">
+            {orderInfo.telegramSent ? 'Уведомление отправлено в Telegram' : 'Демонстрационный режим'}
+          </p>
           <p className="mt-1">
-            Оплата и реальная доставка отключены. Данные заказа остались только на вашем устройстве.
+            {orderInfo.telegramSent
+              ? 'Заказ передан в Telegram-бот @Isaevproductbot с именем, адресом и суммой.'
+              : 'Оплата и реальная доставка отключены. Данные заказа остались на устройстве.'}
           </p>
         </div>
 
@@ -217,12 +258,12 @@ export function CartScreen({
           {/* Контактные поля (GlassInput) */}
           <div className="space-y-3">
             <Field name="fullName" className="flex flex-col gap-1">
-              <FieldLabel className="px-1 text-xs opacity-80">Имя и фамилия</FieldLabel>
+              <FieldLabel className="px-1 text-xs opacity-80">Имя</FieldLabel>
               <GlassInput
                 size="md"
                 value={fullName}
                 onValueChange={(v) => setFullName(v)}
-                placeholder="Beshto"
+                placeholder="Бешто"
                 clearLabel="Очистить имя"
                 className="w-full"
               />
